@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tsunami Awareness — St. Lawrence Region</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@300;400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #2d3748;
+      --muted: #718096;
+      --accent: #2b6cb0;
+      --accent-light: #ebf4ff;
+      --warn: #c05621;
+      --warn-light: #fff5eb;
+      --danger: #c53030;
+      --danger-light: #fff5f5;
+      --success: #276749;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Lato', sans-serif;
+      font-weight: 400;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+      height: 60px;
+      gap: 1rem;
+    }
+
+    .nav-brand {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .brand-short { display: none; }
+
+    .nav-dot {
+      width: 8px; height: 8px;
+      background: var(--danger);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.25rem;
+      list-style: none;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 4px;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover { background: var(--accent-light); color: var(--accent); }
+    .nav-links a.active { background: var(--accent-light); color: var(--accent); }
+
+    section {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(3rem, 8vh, 5rem) clamp(1.5rem, 5vw, 2rem);
+    }
+    section + section { border-top: 1px solid var(--border); }
+
+    .label {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-family: 'Merriweather', serif;
+      font-weight: 300;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      line-height: 1.3;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+    h2 {
+      font-family: 'Merriweather', serif;
+      font-weight: 400;
+      font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+      line-height: 1.35;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+    h3 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; }
+    p { color: var(--muted); margin-bottom: 0.75rem; }
+    p:last-child { margin-bottom: 0; }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: black;
+      max-width: 680px;
+      margin-bottom: 2rem;
+      font-weight: 400;
+      line-height: 1.8;
+    }
+
+    .alert {
+      display: flex;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border-radius: 6px;
+      border: 1px solid;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+    }
+    .alert-danger { background: var(--danger-light); border-color: #fed7d7; color: #742a2a; }
+    .alert-info   { background: var(--accent-light); border-color: #bee3f8; color: #2a4a6b; }
+    .alert-warn   { background: var(--warn-light); border-color: #fbd38d; color: #7b341e; }
+    .alert p { color: inherit; margin: 0; }
+    .alert strong { font-weight: 700; display: block; margin-bottom: 0.25rem; }
+    .alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 2rem 0;
+    }
+    .stat { background: var(--surface); padding: 1.25rem 1.5rem; }
+    .stat-num { font-size: 1.8rem; font-weight: 700; color: var(--accent); line-height: 1; margin-bottom: 0.3rem; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 600px) { .info-grid { grid-template-columns: 1fr; } }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+    }
+    .info-card h3 { color: var(--accent); }
+
+    /* Warning signs list */
+    .warning-list {
+      list-style: none;
+      margin: 0.75rem 0 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+    .warning-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .warning-list li::before {
+      content: '→';
+      color: var(--danger);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+
+    .contact-list { display: grid; gap: 1rem; margin-top: 2rem; }
+    .contact-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.1rem 1.5rem;
+      display: grid;
+      grid-template-columns: 2.25rem 1fr auto;
+      gap: 1rem;
+      align-items: center;
+    }
+    @media (max-width: 540px) {
+      .contact-item { grid-template-columns: 2.25rem 1fr; }
+      .c-num { display: none; }
+    }
+    .c-icon {
+      width: 2.25rem; height: 2.25rem;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .ic-red    { background: var(--danger-light); }
+    .ic-blue   { background: var(--accent-light); }
+    .ic-orange { background: var(--warn-light); }
+    .c-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.1rem; }
+    .c-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .c-desc a { color: var(--accent); text-decoration: none; }
+    .c-desc a:hover { text-decoration: underline; }
+    .c-num { font-weight: 700; font-size: 0.95rem; color: var(--accent); white-space: nowrap; text-align: right; }
+    .c-num.em { color: var(--danger); font-size: 1.1rem; }
+
+    .steps { margin-top: 2rem; display: grid; gap: 1rem; }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.2rem 1.5rem;
+      display: grid;
+      grid-template-columns: 2.25rem 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+    .step-n {
+      width: 2.25rem; height: 2.25rem;
+      border-radius: 50%;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-urgent { font-size: 0.78rem; color: var(--warn); font-weight: 700; margin-top: 0.4rem; }
+
+    .zones {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .zone { border-radius: 6px; padding: 1.25rem; border: 1px solid; font-size: 0.875rem; }
+    .zone-red    { background: var(--danger-light); border-color: #fed7d7; }
+    .zone-orange { background: var(--warn-light);   border-color: #fbd38d; }
+    .zone-yellow { background: #fffff0;             border-color: #faf089; }
+    .zone h4 { font-weight: 700; margin-bottom: 0.4rem; font-size: 0.875rem; }
+    .zone-red h4    { color: var(--danger); }
+    .zone-orange h4 { color: var(--warn); }
+    .zone-yellow h4 { color: #744210; }
+    .zone p { font-size: 0.8rem; line-height: 1.5; }
+    .zone-red p    { color: #742a2a; }
+    .zone-orange p { color: #7b341e; }
+    .zone-yellow p { color: #744210; }
+
+    .kit-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem 1.5rem;
+      margin-top: 1rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    @media (max-width: 480px) { .kit-list { grid-template-columns: 1fr; } }
+    .kit-item { display: flex; align-items: center; gap: 0.5rem; }
+    .kit-item::before { content: '✓'; color: var(--success); font-weight: 700; flex-shrink: 0; }
+
+    .timeline { margin-top: 2rem; position: relative; padding-left: 1.5rem; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+    .t-event { position: relative; padding: 0 0 2rem 2rem; }
+    .t-event::before {
+      content: '';
+      position: absolute;
+      left: -0.35rem; top: 0.35rem;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px var(--border);
+    }
+    .t-year {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 0.2rem;
+    }
+    .t-title { font-weight: 700; font-size: 0.95rem; color: var(--text); margin-bottom: 0.35rem; }
+    .t-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.65; }
+
+    hr.divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* Map */
+    .map-wrap {
+      margin-top: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .map-head {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .map-title { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+    .map-note  { font-size: 0.8rem; color: var(--muted); }
+    .map-img {
+      width: 100%;
+      display: block;
+    }
+    .map-caption {
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-style: italic;
+      background: #fafbfc;
+    }
+    .map-legend {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .legend-item { display: flex; gap: 0.5rem; align-items: center; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+    .dot-a { background: var(--danger); }
+    .dot-b { background: var(--warn); }
+    .dot-r { background: var(--accent); }
+    .dot-h { background: #b7791f; }
+
+    /* Source tag */
+    .source-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.2rem 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .source-tag a { color: var(--accent); text-decoration: none; }
+    .source-tag a:hover { text-decoration: underline; }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+    footer strong { color: var(--text); }
+
+    .fade { opacity: 0; transform: translateY(12px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .fade.in { opacity: 1; transform: none; }
+
+    @media (max-width: 700px) {
+      nav { padding: 0 1rem; gap: 0.75rem; }
+      .nav-brand { font-size: 0.85rem; }
+      .nav-links {
+        flex: 1 1 auto;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.35rem;
+        justify-content: flex-end;
+        padding-bottom: 2px;
+      }
+      .nav-links::-webkit-scrollbar { height: 0; }
+      .nav-links a { padding: 0.35rem 0.6rem; font-size: 0.82rem; flex: 0 0 auto; }
+    }
+
+    @media (max-width: 520px) {
+      .brand-full { display: none; }
+      .brand-short { display: inline; }
+    }
+
+    @media (max-width: 480px) {
+      .kit-list { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <div class="nav-brand">
+      <span class="nav-dot"></span>
+      <span class="brand-full">Tsunami Awareness — St. Lawrence</span>
+      <span class="brand-short">Tsunami Awareness</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#contacts">Contacts</a></li>
+      <li><a href="#evacuation">Evacuation</a></li>
+      <li><a href="#history">History</a></li>
+    </ul>
+  </nav>
+
+  <!-- ══════════════════════════════════════════
+       HOME
+  ══════════════════════════════════════════ -->
+  <section id="home">
+    <span class="label">Section 01 — Home</span>
+    <h1>Tsunami Awareness for the St. Lawrence Region</h1>
+    <p class="hero-lead">The St. Lawrence Valley and surrounding coastline sit above one of eastern Canada's most active seismic zones. This site provides clear, accessible information on tsunami risks, warning signs, who to contact in an emergency, how to evacuate safely, and the documented history of seismic events in this region.</p>
+
+    <div class="alert alert-danger fade">
+      <span class="alert-icon">⚠️</span>
+      <div>
+        <p><strong>Know the Natural Warning Signs</strong>
+          If you are near a coastline and experience any of the following, immediately head for high ground — at least 31 metres above sea level and 1.7 km outside of the local tsunami hazard zone. Do not wait for an official alert.
+        </p>
+      </div>
+    </div>
+
+    <div class="stats fade">
+      <div class="stat">
+        <div class="stat-num">7.2</div>
+        <div class="stat-label">Magnitude of the 1929 Grand Banks earthquake — deadliest tsunami in Canadian history</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">28</div>
+        <div class="stat-label">Lives lost in Newfoundland from the 1929 Burin Peninsula tsunami</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">2 hrs</div>
+        <div class="stat-label">Time between the 1929 earthquake and tsunami arrival on the Burin Peninsula</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">31 m</div>
+        <div class="stat-label">Minimum recommended safe elevation during a tsunami evacuation</div>
+      </div>
+    </div>
+
+    <div class="info-grid fade">
+      <div class="info-card">
+        <h3>What is a Tsunami?</h3>
+        <p>A tsunami is a series of powerful ocean waves triggered by a large underwater disturbance — most often an earthquake, but also submarine landslides or volcanic activity. In the St. Lawrence and surrounding Atlantic coastline, seismic events can generate surge waves that travel rapidly toward shore with little warning.</p>
+      </div>
+      <div class="info-card">
+        <h3>Natural Warning Signs</h3>
+        <ul class="warning-list">
+          <li>You experience an earthquake near the coast</li>
+          <li>The ocean level recedes, exposing seafloor normally underwater</li>
+          <li>Sea level rises to abnormally high levels rapidly</li>
+          <li>Loud roaring sounds coming from the direction of open water</li>
+        </ul>
+        <p style="margin-top: 0.75rem; font-size: 0.8rem;">If unable to reach 31m elevation, move to the 4th floor or higher of the sturdiest nearby building.</p>
+      </div>
+      <div class="info-card">
+        <h3>Why This Region?</h3>
+        <p>The Charlevoix-Kamouraska seismic zone and the Laurentian Channel south of Newfoundland are geologically active. The 1929 Grand Banks earthquake triggered a massive submarine landslide and tsunami that devastated the Burin Peninsula. The same geological conditions exist today.</p>
+      </div>
+      <div class="info-card">
+        <h3>After Reaching Safety</h3>
+        <p>Once at high ground, contact emergency services if needed and report your experience to Earthquakes Canada online at <a href="https://www.earthquakescanada.nrcan.gc.ca/dyfi-lavr/form-en.php" style="color: var(--accent);" target="_blank">earthquakescanada.nrcan.gc.ca</a>. Stay put until receiving an all-clear from local authorities — tsunami waves can last for hours.</p>
+      </div>
+    </div>
+
+    <div class="source-tag" style="margin-top: 1.5rem;">
+      Sources: <a href="https://www.earthquakescanada.nrcan.gc.ca/info-gen/tsunami-en.php" target="_blank">Natural Resources Canada (2026)</a> · <a href="https://blog.response.restoration.noaa.gov/tsunamis-know-signs-hear-stories-and-get-prepared" target="_blank">NOAA — Albins K. (2021)</a>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       CONTACTS
+  ══════════════════════════════════════════ -->
+  <section id="contacts">
+    <span class="label">Section 02 — Contacts</span>
+    <h2>Who to Contact</h2>
+    <p class="hero-lead">Save these numbers before you need them. In any life-threatening situation, call 9-1-1 first. After reaching safety, report your experience to Earthquakes Canada to help scientists track events.</p>
+
+    <div class="contact-list fade">
+
+      <div class="contact-item">
+        <div class="c-icon ic-red">🚨</div>
+        <div>
+          <div class="c-name">Police / Fire / Ambulance</div>
+          <div class="c-desc">For any life-threatening emergency. If you feel strong shaking near the coast — call 911 and begin evacuating immediately.</div>
+        </div>
+        <div class="c-num em">9-1-1</div>
+      </div>
+
+      <div class="contact-item">
+        <div class="c-icon ic-red">🌊</div>
+        <div>
+          <div class="c-name">Tsunami Warning Centre (covers eastern Canada)</div>
+          <div class="c-desc">West Coast & Alaska Tsunami Warning Center — <a href="https://tsunami.gov" target="_blank">tsunami.gov</a></div>
+        </div>
+        <div class="c-num">1-907-745-4212</div>
+      </div>
+
+      <div class="contact-item">
+        <div class="c-icon ic-blue">📡</div>
+        <div>
+          <div class="c-name">Earthquakes Canada — NRCan</div>
+          <div class="c-desc">Real-time seismic monitoring. Report your experience at <a href="https://www.earthquakescanada.nrcan.gc.ca/dyfi-lavr/form-en.php" target="_blank">earthquakescanada.nrcan.gc.ca</a></div>
+        </div>
+        <div class="c-num">1-613-995-5548</div>
+      </div>
+
+      <div class="contact-item">
+        <div class="c-icon ic-blue">🏛</div>
+        <div>
+          <div class="c-name">Public Safety Canada</div>
+          <div class="c-desc">National emergency preparedness information — <a href="https://publicsafety.gc.ca" target="_blank">publicsafety.gc.ca</a></div>
+        </div>
+        <div class="c-num">1-800-830-3118</div>
+      </div>
+
+      <div class="contact-item">
+        <div class="c-icon ic-orange">🏙</div>
+        <div>
+          <div class="c-name">Newfoundland & Labrador Emergency Services</div>
+          <div class="c-desc">Provincial emergency management and disaster coordination — <a href="https://www.gov.nl.ca/tjpd/fes/" target="_blank">gov.nl.ca</a></div>
+        </div>
+        <div class="c-num">1-709-729-3703</div>
+      </div>
+
+      <div class="contact-item">
+        <div class="c-icon ic-orange">🛟</div>
+        <div>
+          <div class="c-name">Canadian Coast Guard — Report Unusual Wave Activity</div>
+          <div class="c-desc">If you observe unexplained wave surges or rapid water recession not related to weather, report it immediately.</div>
+        </div>
+        <div class="c-num">1-800-267-6687</div>
+      </div>
+
+      <div class="contact-item">
+        <div class="c-icon ic-blue">📻</div>
+        <div>
+          <div class="c-name">Alert Ready — Canada's Emergency Alert System</div>
+          <div class="c-desc">Alerts broadcast via radio, TV, and wireless devices. Ensure wireless emergency alerts are enabled on your phone — <a href="https://www.alertready.ca" target="_blank">alertready.ca</a></div>
+        </div>
+        <div class="c-num"></div>
+      </div>
+
+      <div class="contact-item">
+        <div class="c-icon ic-orange">🩺</div>
+        <div>
+          <div class="c-name">Health Info Line</div>
+          <div class="c-desc">For post-disaster health concerns including contaminated water or injuries after the event.</div>
+        </div>
+        <div class="c-num">811</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       EVACUATION
+  ══════════════════════════════════════════ -->
+  <section id="evacuation">
+    <span class="label">Section 03 — Evacuation</span>
+    <h2>Emergency Evacuation Plan</h2>
+    <p class="hero-lead">If a tsunami warning is issued — or you witness natural warning signs — act immediately. The 1929 Burin Peninsula tsunami arrived 2 hours after the earthquake with no warning system in place. Today, that window may be much shorter for locally generated events.</p>
+
+    <!-- EVACUATION MAP -->
+    <div class="map-wrap fade">
+      <div class="map-head">
+        <div>
+          <div class="map-title">Official evacuation sites, routes, hazard zones, and caution zones</div>
+        </div>
+        <div class="map-note">Source: Esri Canada</div>
+      </div>
+      <img class="map-img" src="tsunami-evacuation-map.jpg" alt="Map Showing Burin Peninsula Tsunami Evacuation Procedure — showing evacuation sites, routes, hazard zones and caution zones across the peninsula including towns of St. Lawrence, Burin, Grand Bank, Fortune, Marystown and surrounding communities." />
+      <div class="map-caption">
+        Please note that flooding is likely to affect all coastal areas if a tsunami occurs. It is recommended to stay away from these areas until they are declared as safe.
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <h3 style="margin-bottom: 0.5rem;">Step-by-Step Actions</h3>
+    <p class="hero-lead">Follow these steps in order if a warning is issued or you observe natural warning signs.</p>
+
+    <div class="steps fade">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div>
+          <h3>Move to High Ground Immediately</h3>
+          <p>Head for high ground of at least 31 metres above sea level and 1.7 km outside of the local tsunami hazard zone. If this is not reachable in time, move to the 4th floor or higher of the sturdiest building nearby.</p>
+          <div class="step-urgent">⚡ Do not stop to gather belongings</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div>
+          <h3>If on the Water — Head Offshore</h3>
+          <p>If you are in a boat or vessel, move to open water away from shore. Tsunami waves are far less dangerous in deep open water than near the coast or in harbour.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div>
+          <h3>Contact Emergency Services if Needed</h3>
+          <p>Once at a safe location, call 9-1-1 if anyone requires medical assistance. Report your experience of events to Earthquakes Canada at <a href="https://www.earthquakescanada.nrcan.gc.ca/dyfi-lavr/form-en.php" style="color: var(--accent);" target="_blank">earthquakescanada.nrcan.gc.ca</a>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <div>
+          <h3>Listen to Emergency Broadcasts</h3>
+          <p>Use a battery-powered or hand-crank emergency radio to get updates from Alert Ready and local emergency management. Mobile networks may be disrupted — conserve your phone battery.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">5</div>
+        <div>
+          <h3>Do Not Return Until the All-Clear</h3>
+          <p>Stay put until receiving an official all-clear message from local authorities. Tsunami waves can last for hours and the first wave is often not the largest.</p>
+          <div class="step-urgent">⚡ Later waves can arrive hours after the first</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <h3 style="margin-bottom: 0.5rem;">Risk Zones — Burin Peninsula</h3>
+    <p class="hero-lead">Refer to the evacuation map above for specific zones in your community. General zone guidance:</p>
+    <div class="zones fade">
+      <div class="zone zone-red">
+        <h4>🔴 Tsunami Hazard Zone</h4>
+        <p>Low-lying coastal areas most vulnerable to inundation. Evacuate immediately at any natural warning sign — do not wait for an official alert.</p>
+      </div>
+      <div class="zone zone-orange">
+        <h4>🟠 Tsunami Caution Zone</h4>
+        <p>Areas at moderate risk. Evacuate upon any official warning or strong, sustained ground shaking. Follow marked evacuation routes.</p>
+      </div>
+      <div class="zone zone-yellow">
+        <h4>🟡 Evacuation Assembly Sites</h4>
+        <p>Marked sites on the map are designated safe assembly points. Make your way to the nearest site via marked evacuation routes.</p>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <h3 style="margin-bottom: 0.5rem;">Emergency Supply Kit — Keep Ready at Home</h3>
+    <p class="hero-lead">Maintain a 72-hour emergency kit in an easily accessible location.</p>
+    <div class="kit-list fade">
+      <div class="kit-item">Water (2L per person per day)</div>
+      <div class="kit-item">Non-perishable food (3-day supply)</div>
+      <div class="kit-item">Battery or hand-crank radio</div>
+      <div class="kit-item">Flashlight & extra batteries</div>
+      <div class="kit-item">First aid kit</div>
+      <div class="kit-item">Copies of ID & key documents</div>
+      <div class="kit-item">Prescription medications</div>
+      <div class="kit-item">Cash (small bills)</div>
+      <div class="kit-item">Warm clothing & blankets</div>
+      <div class="kit-item">Whistle to signal for help</div>
+      <div class="kit-item">Phone charger & battery pack</div>
+      <div class="kit-item">Sturdy shoes for each person</div>
+    </div>
+
+    <div class="alert alert-info fade" style="margin-top: 2rem;">
+      <span class="alert-icon">📍</span>
+      <div>
+        <p><strong>Official Evacuation Routes</strong>Evacuation routes are marked on the Burin Peninsula map above. Communities covered include St. Lawrence, Burin, Grand Bank, Fortune, Marystown, Lawn, Lord's Cove, Point May, Allan's Island, Lewin's Cove, and surrounding areas. Follow highway signage marked with Tsunami Evacuation Route symbols.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       HISTORY
+  ══════════════════════════════════════════ -->
+  <section id="history">
+    <span class="label">Section 04 — History</span>
+    <h2>Seismic History of the Region</h2>
+    <p class="hero-lead">The St. Lawrence Valley and the Atlantic margin of eastern Canada have one of the most significant seismic and tsunami histories in North America. Understanding what happened here helps explain why awareness and preparation matter today.</p>
+
+    <div class="timeline fade">
+
+      <div class="t-event">
+        <div class="t-year">~25,000 Years Ago</div>
+        <div class="t-title">The Wisconsin Glacial Episode — Laurentide Ice Sheet</div>
+        <div class="t-desc">The last Glacial Period across the Canadian Maritimes was the Wisconsin Glacial Episode, dominated by the Laurentide Ice Sheet. These ice sheets were 2 to 3 kilometres thick in places across North America, their enormous weight depressing the northern continental land masses. Ocean levels dropped up to 38 metres, exposing the continental shelves above sea level. As the ice sheet receded, it left behind massive amounts of glacial moraine debris on the continental shelves of Eastern North America — storing enormous potential energy that would be released millions of years later.</div>
+      </div>
+
+      <div class="t-event">
+        <div class="t-year">>100 Million Years Ago — Ongoing</div>
+        <div class="t-title">Formation of the Atlantic Ocean & Tectonic Activity</div>
+        <div class="t-desc">The Atlantic Ocean was created by a great continental rifting that began more than one hundred million years before the glaciers arrived. The Canadian Maritimes are affected by the movement of a triple junction between the North American, Greenland, and Eurasian tectonic plates as the mid-Atlantic ridge continues to spread at a rate of 2 to 3 cm per year. This ongoing movement means the eastern Canadian seaboard remains seismically active.</div>
+      </div>
+
+      <div class="t-event">
+        <div class="t-year">November 18, 1929 — 5:02 PM NST</div>
+        <div class="t-title">The Grand Banks Earthquake — Magnitude 7.2</div>
+        <div class="t-desc">On the afternoon of November 18th 1929, a magnitude 7.2 earthquake was triggered on a strike-slip fault deep below the north wall of the Laurentian Channel, approximately 250 miles south of the Burin Peninsula. The earthquake unleashed enormous energy as massive amounts of detritus and glacial till from the retreat of past ice sheets slid down the continental shelves in a huge mass-wasting event. The slurry avalanche captured a vast amount of water as it moved across hundreds of miles of sea floor — and the returning water formed the tsunami that would not arrive on the south coast of Newfoundland until nearly 2 hours later.</div>
+      </div>
+
+      <div class="t-event">
+        <div class="t-year">November 18–19, 1929</div>
+        <div class="t-title">The Burin Peninsula Tsunami — 28 Lives Lost</div>
+        <div class="t-desc">The tsunami struck the Burin Peninsula communities without warning, killing 28 people and destroying homes, fishing stages, and boats across dozens of communities. The most severe damage was concentrated along the southern coastline including Lord's Cove, Point au Gaul, Taylor's Bay, and Kelly's Cove near Burin. It remains the deadliest natural disaster in Newfoundland's recorded history. The event is chronicled in bestselling author Linden MacIntyre's book <em>"The Wake: The Deadly Legacy of a Newfoundland Tsunami."</em></div>
+      </div>
+
+      <div class="t-event">
+        <div class="t-year">Today</div>
+        <div class="t-title">Ongoing Seismic Risk & Community Preparedness</div>
+        <div class="t-desc">The same geological conditions that caused the 1929 event remain in place. The Charlevoix-Kamouraska seismic zone and the Laurentian Channel margin remain active. Natural Resources Canada maintains continuous seismic monitoring and Earthquakes Canada provides real-time data. The Burin Peninsula now has designated evacuation routes, hazard zones, and assembly sites — but community awareness remains the most important factor in saving lives when minutes matter.</div>
+      </div>
+
+    </div>
+
+    <hr class="divider">
+
+    <div class="alert alert-info fade">
+      <span class="alert-icon">📚</span>
+      <div>
+        <p><strong>Further Reading & Sources</strong>
+          Historical geology data sourced from <a href="https://www.earthquakescanada.nrcan.gc.ca" target="_blank">Natural Resources Canada — Earthquakes Canada</a>. For the full historical account of the 1929 disaster, see Linden MacIntyre's <em>"The Wake: The Deadly Legacy of a Newfoundland Tsunami."</em> Tectonic plate information referenced from <a href="https://www.wikipedia.org" target="_blank">Wikipedia</a> and <a href="https://www.heritage.nf.ca" target="_blank">heritage.nf.ca</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <strong>Tsunami Awareness — St. Lawrence Region</strong><br>
+    A public safety awareness initiative. In an emergency, always call <strong>9-1-1</strong>.<br>
+    Information sourced from Natural Resources Canada (NRCan), NOAA, and Earthquakes Canada.<br>
+    Always follow official guidance from Public Safety Canada, Alert Ready, and your local emergency management office.
+  </footer>
+
+  <script>
+    const fades = document.querySelectorAll('.fade');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    fades.forEach(f => obs.observe(f));
+
+    const sections = document.querySelectorAll('section');
+    const links = document.querySelectorAll('.nav-links a');
+
+    function setActiveById(id) {
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+    }
+
+    window.addEventListener('scroll', () => {
+      let current = 'home';
+      sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) current = s.id; });
+      setActiveById(current);
+    }, { passive: true });
+
+    links.forEach(a => {
+      a.addEventListener('click', () => {
+        const target = (a.getAttribute('href') || '').replace('#', '');
+        if (target) setActiveById(target);
+      });
+    });
+
+    window.addEventListener('load', () => {
+      const hash = (location.hash || '#home').replace('#', '');
+      setActiveById(hash);
+    });
+  </script>
+
+</body>
+</html>
